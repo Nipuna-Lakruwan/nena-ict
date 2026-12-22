@@ -1,0 +1,6 @@
+{
+  "subjects": [
+    { "id": "al-ict", "name": "A/L ICT", "level": "GCE Advanced Level", "file": "al-ict.json" },
+    { "id": "ol-ict", "name": "O/L ICT", "level": "GCE Ordinary Level", "file": "ol-ict.json" }
+  ]
+}

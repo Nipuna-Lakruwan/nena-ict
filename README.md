@@ -1,7 +1,10 @@
-# Nena · A/L ICT practice
+# Nena · ICT practice (O/L & A/L)
 
-A free, installable web app for GCE A/L ICT students in Sri Lanka: practice questions with clear explanations that
-teach the *why*, weak-topic tracking, and full offline support. No login, no ads, works on any phone.
+A free, installable web app for Sri Lankan GCE **O/L and A/L ICT** students: practice questions with clear explanations
+that teach the *why*, weak-topic tracking, and full offline support. No login, no ads, works on any phone.
+
+**Open to contributions.** Anyone can add questions, topics, or whole new subjects (school or university). See
+[CONTRIBUTING.md](CONTRIBUTING.md). The goal is to grow this into a shared, free study resource for Sri Lankan students.
 
 **Live:** https://nipuna-lakruwan.github.io/nena-ict/
 
@@ -20,23 +23,26 @@ Most A/L ICT "past paper" apps are just PDF dumps of copyrighted papers. Nena is
 
 ## Features
 
-- 55+ questions across 11 syllabus topics (Concepts, Data Representation, Logic Gates, Computer Systems, OS,
-  Networking, Databases, Programming, Web, Systems Analysis, New Trends).
+- **150 questions across two subjects** (A/L ICT: 95 across 11 topics; O/L ICT: 55 across 9 topics), with a subject
+  switcher. More subjects welcome via contributions.
 - Quick 10 mixed rounds, full-set practice, or topic-by-topic.
-- Shuffled options, instant feedback, per-topic score breakdown, a progress dashboard.
+- Shuffled options, instant feedback, per-topic score breakdown, and a per-subject progress dashboard.
 - Light and dark themes. Zero backend, zero running cost.
 
 ## Tech
 
-Plain HTML, CSS and vanilla JavaScript. Questions live in a single `data/questions.json`, so adding or editing content
-needs no build step. A service worker caches the app shell and question bank for offline use.
+Plain HTML, CSS and vanilla JavaScript. Each subject is one JSON file under `data/`, listed in `data/subjects.json`, so
+adding or editing content needs no build step. A service worker caches the app shell and question banks for offline use.
 
 ```
 nena-ict/
   index.html            app shell
   css/style.css         styling (light/dark)
   js/app.js             quiz logic + progress (localStorage)
-  data/questions.json   the question bank
+  data/subjects.json    the list of subjects
+  data/al-ict.json      A/L ICT question bank
+  data/ol-ict.json      O/L ICT question bank
+  scripts/validate.py   checks the data is well-formed
   sw.js                 offline service worker
   manifest.webmanifest  PWA manifest
   icons/                app icons
@@ -52,9 +58,16 @@ python3 -m http.server 8000
 
 ## Roadmap
 
-- More subjects (Combined Maths, Science, Commerce) on the same engine.
-- A "paste any question, get it explained" AI tutor (premium).
+- More school subjects on the same engine (Combined Maths, Science, Commerce), driven by contributions.
+- University modules, so the same tool helps undergraduates revise.
+- A "paste any question, get it explained" AI tutor.
 - Timed mock exams and spaced-repetition review.
+
+## Contributing
+
+Contributions are open and the easiest way to help is to add questions. You do not need to code: the content is plain
+JSON. See [CONTRIBUTING.md](CONTRIBUTING.md) for the format and `python3 scripts/validate.py` to check your additions.
+If you want to own a subject or topic, open an issue first so efforts do not overlap.
 
 ## License
 

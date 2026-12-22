@@ -65,6 +65,14 @@ main { max-width: 720px; margin: 0 auto; padding: 22px 18px 8px; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* ---- home ---- */
+.subject-switch { display: inline-flex; gap: 0; border: 2px solid var(--line); border-radius: 11px; overflow: hidden; margin: 2px 0 18px; box-shadow: 3px 3px 0 var(--shadow-col); }
+.subject-btn { background: var(--card); border: none; border-right: 2px solid var(--line); padding: 9px 16px; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.subject-btn:last-child { border-right: none; }
+.subject-btn .subj-name { font-family: var(--font-display); font-weight: 800; font-size: 15px; color: var(--ink); }
+.subject-btn .subj-level { font-size: 10.5px; color: var(--muted); }
+.subject-btn.active { background: var(--accent); }
+.subject-btn.active .subj-name, .subject-btn.active .subj-level { color: #3d3104; }
+
 .hero { padding: 6px 0 22px; }
 .hero h1 { font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 1.12; letter-spacing: -.015em; margin: 0 0 10px; }
 .hero h1::after { content: ""; display: block; width: 92px; height: 12px; margin-top: 10px; background: var(--accent); transform: skew(-12deg); }
