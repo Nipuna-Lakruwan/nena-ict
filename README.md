@@ -1,7 +1,7 @@
-# Nena · ICT practice (O/L & A/L)
+# Nena · O/L & A/L exam practice
 
-A free, installable web app for Sri Lankan GCE **O/L and A/L ICT** students: practice questions with clear explanations
-that teach the *why*, weak-topic tracking, and full offline support. No login, no ads, works on any phone.
+A free, installable web app for Sri Lankan GCE **O/L and A/L** students (ICT and Maths to start): practice questions with
+clear explanations that teach the *why*, weak-topic tracking, and full offline support. No login, no ads, works on any phone.
 
 **Open to contributions.** Anyone can add questions, topics, or whole new subjects (school or university). See
 [CONTRIBUTING.md](CONTRIBUTING.md). The goal is to grow this into a shared, free study resource for Sri Lankan students.
@@ -23,8 +23,8 @@ Most A/L ICT "past paper" apps are just PDF dumps of copyrighted papers. Nena is
 
 ## Features
 
-- **150 questions across two subjects** (A/L ICT: 95 across 11 topics; O/L ICT: 55 across 9 topics), with a subject
-  switcher. More subjects welcome via contributions.
+- **200 questions across three subjects** (A/L ICT: 95; O/L ICT: 55; O/L Maths: 50), with a subject switcher. More
+  subjects welcome via contributions.
 - Quick 10 mixed rounds, full-set practice, or topic-by-topic.
 - Shuffled options, instant feedback, per-topic score breakdown, and a per-subject progress dashboard.
 - Light and dark themes. Zero backend, zero running cost.
@@ -42,6 +42,7 @@ nena-ict/
   data/subjects.json    the list of subjects
   data/al-ict.json      A/L ICT question bank
   data/ol-ict.json      O/L ICT question bank
+  data/ol-maths.json    O/L Maths question bank
   scripts/validate.py   checks the data is well-formed
   sw.js                 offline service worker
   manifest.webmanifest  PWA manifest

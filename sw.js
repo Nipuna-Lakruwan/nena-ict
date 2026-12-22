@@ -1,4 +1,4 @@
-const CACHE = "nena-ict-v2";
+const CACHE = "nena-ict-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,6 +7,7 @@ const ASSETS = [
   "./data/subjects.json",
   "./data/al-ict.json",
   "./data/ol-ict.json",
+  "./data/ol-maths.json",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/icon-192.png",
