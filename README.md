@@ -3,7 +3,7 @@
 A free, installable web app for GCE A/L ICT students in Sri Lanka: practice questions with clear explanations that
 teach the *why*, weak-topic tracking, and full offline support. No login, no ads, works on any phone.
 
-**Live:** _(add your GitHub Pages / host URL here)_
+**Live:** https://nipuna-lakruwan.github.io/nena-ict/
 
 ![Nena A/L ICT](assets/preview.png)
 
