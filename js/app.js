@@ -28,7 +28,7 @@ function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", t === "dark" ? "#0f1117" : "#4f46e5");
+  if (meta) meta.setAttribute("content", t === "dark" ? "#15130f" : "#f4efe3");
 }
 function initTheme() {
   let t = localStorage.getItem(THEME_KEY);
