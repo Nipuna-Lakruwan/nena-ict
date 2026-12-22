@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>Nena · A/L ICT practice</title>
+  <meta name="description" content="Free practice questions and clear explanations for GCE A/L ICT. Learn the why, track your weak topics, works offline." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" class="brand-logo" width="28" height="28" />
+      <span class="brand-name">Nena</span>
+      <span class="brand-sub">A/L ICT</span>
+    </div>
+    <button id="themeToggle" class="icon-btn" aria-label="Toggle theme">◐</button>
+  </header>
+
+  <main id="app">
+    <!-- HOME -->
+    <section id="home" class="screen active">
+      <div class="hero">
+        <h1>Master A/L ICT, one question at a time.</h1>
+        <p class="hero-sub">Practice questions with clear explanations. Learn the <em>why</em>, not just the answer.</p>
+      </div>
+
+      <div class="quickrow">
+        <button class="card quick" data-mode="quick10">
+          <span class="quick-big">Quick 10</span>
+          <span class="quick-small">A mixed 10-question round</span>
+        </button>
+        <button class="card quick" data-mode="all">
+          <span class="quick-big">Full set</span>
+          <span class="quick-small" id="allCount">All questions</span>
+        </button>
+      </div>
+
+      <h2 class="section-title">Practice by topic</h2>
+      <div id="topicList" class="topic-grid"></div>
+
+      <div id="statsPanel" class="stats-panel hidden">
+        <h2 class="section-title">Your progress</h2>
+        <div id="statsGrid" class="stats-grid"></div>
+        <button id="resetStats" class="link-btn">Reset progress</button>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" class="screen">
+      <div class="quiz-head">
+        <button id="quitBtn" class="link-btn">← Exit</button>
+        <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+        <span id="qCounter" class="q-counter">1 / 10</span>
+      </div>
+      <div class="quiz-meta">
+        <span id="qTopic" class="pill"></span>
+        <span id="qDiff" class="pill pill-ghost"></span>
+      </div>
+      <h2 id="qText" class="q-text"></h2>
+      <div id="options" class="options"></div>
+      <div id="feedback" class="feedback hidden">
+        <div id="feedbackTag" class="feedback-tag"></div>
+        <p id="explanation" class="explanation"></p>
+      </div>
+      <button id="nextBtn" class="primary-btn hidden">Next</button>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="results" class="screen">
+      <div class="result-card">
+        <div id="scoreRing" class="score-ring"><span id="scorePct">0%</span></div>
+        <h2 id="scoreLine">You scored 0 / 10</h2>
+        <p id="scoreMsg" class="score-msg"></p>
+        <div id="resultTopics" class="result-topics"></div>
+        <div class="result-actions">
+          <button id="retryBtn" class="primary-btn">Try again</button>
+          <button id="homeBtn" class="ghost-btn">Home</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Original practice questions, written to the A/L ICT syllabus.</span>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>

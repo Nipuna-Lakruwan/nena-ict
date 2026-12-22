@@ -1,0 +1,189 @@
+"use strict";
+
+const LETTERS = ["A", "B", "C", "D"];
+const STATS_KEY = "nena_stats_v1";
+const THEME_KEY = "nena_theme";
+
+let DATA = { topics: [], questions: [] };
+let topicName = {};
+let session = null; // { items:[q...], i:0, answers:[], picked:null }
+
+/* ---------- storage ---------- */
+function loadStats() {
+  try { return JSON.parse(localStorage.getItem(STATS_KEY)) || {}; } catch { return {}; }
+}
+function saveStats(s) { try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch {} }
+function blankStats() { return { perTopic: {}, totalAnswered: 0, totalCorrect: 0, rounds: 0, bestPct: 0 }; }
+
+/* ---------- helpers ---------- */
+const $ = (id) => document.getElementById(id);
+function show(screenId) {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+  $(screenId).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- theme ---------- */
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", t === "dark" ? "#0f1117" : "#4f46e5");
+}
+function initTheme() {
+  let t = localStorage.getItem(THEME_KEY);
+  if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  applyTheme(t);
+  $("themeToggle").onclick = () => {
+    t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(t); try { localStorage.setItem(THEME_KEY, t); } catch {}
+  };
+}
+
+/* ---------- home ---------- */
+function renderHome() {
+  const stats = loadStats();
+  const counts = {};
+  DATA.questions.forEach((q) => { counts[q.topic] = (counts[q.topic] || 0) + 1; });
+  $("allCount").textContent = `All ${DATA.questions.length} questions`;
+
+  const grid = $("topicList");
+  grid.innerHTML = "";
+  DATA.topics.forEach((t) => {
+    const n = counts[t.id] || 0;
+    const pt = (stats.perTopic && stats.perTopic[t.id]) || { seen: 0, correct: 0 };
+    const mastery = pt.seen ? Math.round((pt.correct / pt.seen) * 100) : 0;
+    const btn = document.createElement("button");
+    btn.className = "card topic";
+    btn.innerHTML =
+      `<span class="topic-name">${t.name}</span>` +
+      `<span class="topic-meta">${n} question${n === 1 ? "" : "s"}` +
+      (pt.seen ? ` · ${mastery}%<span class="mini-bar"><span class="mini-fill" style="width:${mastery}%"></span></span>` : "") +
+      `</span>`;
+    btn.onclick = () => startQuiz(DATA.questions.filter((q) => q.topic === t.id), t.name);
+    grid.appendChild(btn);
+  });
+
+  document.querySelectorAll(".quick").forEach((b) => {
+    b.onclick = () => {
+      if (b.dataset.mode === "quick10") startQuiz(shuffle(DATA.questions).slice(0, 10), "Quick 10");
+      else startQuiz(DATA.questions.slice(), "Full set");
+    };
+  });
+
+  const panel = $("statsPanel");
+  if (stats.totalAnswered) {
+    panel.classList.remove("hidden");
+    const acc = Math.round((stats.totalCorrect / stats.totalAnswered) * 100);
+    $("statsGrid").innerHTML =
+      stat(stats.rounds || 0, "rounds") + stat(stats.totalAnswered, "answered") + stat(acc + "%", "accuracy");
+    $("resetStats").onclick = () => { if (confirm("Reset all progress?")) { saveStats(blankStats()); renderHome(); } };
+  } else {
+    panel.classList.add("hidden");
+  }
+}
+function stat(num, lbl) { return `<div class="stat"><div class="stat-num">${num}</div><div class="stat-lbl">${lbl}</div></div>`; }
+
+/* ---------- quiz ---------- */
+function startQuiz(items, label) {
+  if (!items.length) return;
+  session = { items: shuffle(items), i: 0, answers: [], label };
+  show("quiz");
+  renderQuestion();
+}
+function renderQuestion() {
+  const q = session.items[session.i];
+  session.picked = null;
+  $("progressBar").style.width = `${(session.i / session.items.length) * 100}%`;
+  $("qCounter").textContent = `${session.i + 1} / ${session.items.length}`;
+  $("qTopic").textContent = topicName[q.topic] || q.topic;
+  $("qDiff").textContent = q.difficulty;
+  $("qText").textContent = q.q;
+  $("feedback").classList.add("hidden");
+  $("nextBtn").classList.add("hidden");
+
+  // shuffle option order, remember where the correct one lands
+  const order = shuffle(q.options.map((_, idx) => idx));
+  const box = $("options");
+  box.innerHTML = "";
+  order.forEach((origIdx, pos) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.innerHTML = `<span class="key">${LETTERS[pos]}</span><span>${q.options[origIdx]}</span>`;
+    btn.onclick = () => answer(btn, origIdx === q.answer, q, box);
+    box.appendChild(btn);
+  });
+}
+function answer(btn, isCorrect, q, box) {
+  if (session.picked !== null) return;
+  session.picked = isCorrect;
+  session.answers.push({ topic: q.topic, correct: isCorrect });
+  [...box.children].forEach((el) => {
+    el.disabled = true;
+    const txt = el.querySelector("span:last-child").textContent;
+    if (txt === q.options[q.answer]) el.classList.add("correct");
+  });
+  if (!isCorrect) btn.classList.add("wrong");
+
+  const tag = $("feedbackTag");
+  tag.textContent = isCorrect ? "Correct" : "Not quite";
+  tag.className = "feedback-tag " + (isCorrect ? "ok" : "no");
+  $("explanation").textContent = q.explanation;
+  $("feedback").classList.remove("hidden");
+  const nb = $("nextBtn");
+  nb.textContent = session.i + 1 === session.items.length ? "See results" : "Next";
+  nb.classList.remove("hidden");
+  nb.onclick = next;
+}
+function next() {
+  session.i++;
+  if (session.i >= session.items.length) finish();
+  else renderQuestion();
+}
+function finish() {
+  const total = session.answers.length;
+  const correct = session.answers.filter((a) => a.correct).length;
+  const pct = Math.round((correct / total) * 100);
+
+  // persist
+  const s = Object.assign(blankStats(), loadStats());
+  s.totalAnswered += total; s.totalCorrect += correct; s.rounds += 1;
+  s.bestPct = Math.max(s.bestPct || 0, pct);
+  session.answers.forEach((a) => {
+    const pt = s.perTopic[a.topic] || { seen: 0, correct: 0 };
+    pt.seen++; if (a.correct) pt.correct++;
+    s.perTopic[a.topic] = pt;
+  });
+  saveStats(s);
+
+  // render results
+  show("results");
+  $("scoreRing").style.setProperty("--pct", pct + "%");
+  $("scorePct").textContent = pct + "%";
+  $("scoreLine").textContent = `You scored ${correct} / ${total}`;
+  $("scoreMsg").textContent = pct >= 80 ? "Strong work. Keep it up." : pct >= 50 ? "Good progress. Review the misses below." : "Early days. Revisit these topics and try again.";
+
+  const byTopic = {};
+  session.answers.forEach((a) => { const t = byTopic[a.topic] || { n: 0, c: 0 }; t.n++; if (a.correct) t.c++; byTopic[a.topic] = t; });
+  $("resultTopics").innerHTML = Object.entries(byTopic).map(([tid, v]) =>
+    `<div class="rt-row"><span>${topicName[tid] || tid}</span><span class="rt-score">${v.c}/${v.n}</span></div>`).join("");
+
+  $("retryBtn").onclick = () => startQuiz(session.items, session.label);
+  $("homeBtn").onclick = goHome;
+}
+function goHome() { renderHome(); show("home"); }
+
+/* ---------- boot ---------- */
+$("quitBtn").onclick = () => { if (confirm("Exit this round?")) goHome(); };
+
+initTheme();
+fetch("data/questions.json")
+  .then((r) => r.json())
+  .then((d) => {
+    DATA = d;
+    d.topics.forEach((t) => { topicName[t.id] = t.name; });
+    renderHome();
+  })
+  .catch(() => {
+    $("home").innerHTML = '<p style="padding:20px">Could not load questions. Please refresh.</p>';
+  });
