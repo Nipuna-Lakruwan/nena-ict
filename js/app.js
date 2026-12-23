@@ -137,7 +137,13 @@ function renderQuestion() {
   order.forEach((origIdx, pos) => {
     const btn = document.createElement("button");
     btn.className = "option";
-    btn.innerHTML = `<span class="key">${LETTERS[pos]}</span><span>${q.options[origIdx]}</span>`;
+    btn.dataset.idx = origIdx;
+    const key = document.createElement("span");
+    key.className = "key";
+    key.textContent = LETTERS[pos];
+    const label = document.createElement("span");
+    label.textContent = q.options[origIdx];
+    btn.append(key, label);
     btn.onclick = () => answer(btn, origIdx === q.answer, q, box);
     box.appendChild(btn);
   });
@@ -148,8 +154,7 @@ function answer(btn, isCorrect, q, box) {
   session.answers.push({ topic: q.topic, correct: isCorrect });
   [...box.children].forEach((el) => {
     el.disabled = true;
-    const txt = el.querySelector("span:last-child").textContent;
-    if (txt === q.options[q.answer]) el.classList.add("correct");
+    if (Number(el.dataset.idx) === q.answer) el.classList.add("correct");
   });
   if (!isCorrect) btn.classList.add("wrong");
 
