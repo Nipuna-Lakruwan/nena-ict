@@ -1,4 +1,4 @@
-const CACHE = "nena-ict-v5";
+const CACHE = "nena-ict-v6";
 const ASSETS = [
   "./",
   "./index.html",

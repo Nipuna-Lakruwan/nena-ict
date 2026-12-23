@@ -6,10 +6,11 @@
   --line: #17140f;
   --soft-line: #ddd5c4;
   --accent: #ffd23f;        /* highlighter */
+  --on-accent: #17140f;     /* text on yellow, same in both themes */
   --accent-deep: #f2b705;
-  --good: #1c8a4e;
+  --good: #14713f;
   --good-mark: #d7efdd;
-  --bad: #d6342c;
+  --bad: #b3261e;
   --bad-mark: #f7ddd9;
   --shadow-col: #17140f;
   --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
@@ -55,7 +56,7 @@ body {
 .brand { display: flex; align-items: baseline; gap: 9px; }
 .brand-logo { align-self: center; border: 2px solid var(--line); border-radius: 9px; }
 .brand-name { font-family: var(--font-display); font-weight: 800; font-size: 23px; letter-spacing: -.01em; }
-.brand-sub { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ink); background: var(--accent); padding: 3px 8px; border: 1.5px solid var(--line); border-radius: 4px; }
+.brand-sub { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--on-accent); background: var(--accent); padding: 3px 8px; border: 1.5px solid var(--line); border-radius: 4px; }
 .icon-btn { background: var(--card); border: 2px solid var(--line); color: var(--ink); width: 40px; height: 40px; border-radius: 9px; font-size: 17px; cursor: pointer; box-shadow: 2px 2px 0 var(--shadow-col); }
 .icon-btn:active { transform: translate(2px, 2px); box-shadow: none; }
 
@@ -78,12 +79,13 @@ main { max-width: 720px; margin: 0 auto; padding: 22px 18px 8px; }
 .hero h1::after { content: ""; display: block; width: 92px; height: 12px; margin-top: 10px; background: var(--accent); transform: skew(-12deg); }
 .hero-sub { color: var(--muted); margin: 0; font-size: 15.5px; max-width: 46ch; }
 .hero-sub em { font-style: normal; font-weight: 700; color: var(--ink); background: linear-gradient(transparent 58%, var(--accent) 58% 92%, transparent 92%); padding: 0 2px; }
+[data-theme="dark"] .hero-sub em { background: none; border-bottom: 2px solid var(--accent); padding: 0; }
 
 .quickrow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 30px; }
-.card { background: var(--card); border: 2px solid var(--line); border-radius: 12px; box-shadow: 4px 4px 0 var(--shadow-col); cursor: pointer; text-align: left; transition: transform .1s ease, box-shadow .1s ease; }
+.card { color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 12px; box-shadow: 4px 4px 0 var(--shadow-col); cursor: pointer; text-align: left; transition: transform .1s ease, box-shadow .1s ease; }
 .card:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow-col); }
 .quick { padding: 18px; display: flex; flex-direction: column; gap: 3px; }
-.quick:first-child { background: var(--accent); }
+.quick:first-child { background: var(--accent); color: var(--on-accent); }
 .quick-big { font-family: var(--font-display); font-size: 21px; font-weight: 800; }
 .quick-small { font-size: 13px; color: var(--muted); }
 .quick:first-child .quick-small { color: #5c4a05; }
@@ -135,7 +137,7 @@ main { max-width: 720px; margin: 0 auto; padding: 22px 18px 8px; }
 .feedback-tag.no { background: var(--bad-mark); color: var(--bad); }
 .explanation { margin: 0; color: var(--ink); font-size: 14.5px; }
 
-.primary-btn { width: 100%; margin-top: 20px; background: var(--accent); color: var(--ink); border: 2px solid var(--line); border-radius: 10px; padding: 16px; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 4px 4px 0 var(--shadow-col); transition: transform .1s, box-shadow .1s; }
+.primary-btn { width: 100%; margin-top: 20px; background: var(--accent); color: var(--on-accent); border: 2px solid var(--line); border-radius: 10px; padding: 16px; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 4px 4px 0 var(--shadow-col); transition: transform .1s, box-shadow .1s; }
 .primary-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow-col); }
 .ghost-btn { width: 100%; margin-top: 12px; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 10px; padding: 15px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 4px 4px 0 var(--shadow-col); transition: transform .1s, box-shadow .1s; }
 .ghost-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow-col); }
