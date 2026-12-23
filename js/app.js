@@ -201,6 +201,25 @@ function finish() {
 
   $("retryBtn").onclick = () => startQuiz(session.items, session.label);
   $("homeBtn").onclick = goHome;
+
+  const subjName = (SUBJECTS.find((s) => s.id === subjectId) || {}).name || "ICT";
+  const shareUrl = location.origin + location.pathname;
+  const shareText = `I scored ${correct}/${total} (${pct}%) on ${subjName} at Nena, a free O/L and A/L exam revision app. Try it:`;
+  const shareBtn = $("shareBtn");
+  shareBtn.classList.remove("copied");
+  shareBtn.textContent = "Share my score";
+  shareBtn.onclick = async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: "Nena", text: shareText, url: shareUrl }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    try {
+      await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+      shareBtn.classList.add("copied");
+      shareBtn.textContent = "Copied to clipboard";
+      setTimeout(() => { shareBtn.classList.remove("copied"); shareBtn.textContent = "Share my score"; }, 2200);
+    } catch { prompt("Copy your score:", `${shareText} ${shareUrl}`); }
+  };
 }
 function goHome() { renderHome(); show("home"); }
 

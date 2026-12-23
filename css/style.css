@@ -139,6 +139,11 @@ main { max-width: 720px; margin: 0 auto; padding: 22px 18px 8px; }
 .primary-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow-col); }
 .ghost-btn { width: 100%; margin-top: 12px; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 10px; padding: 15px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 4px 4px 0 var(--shadow-col); transition: transform .1s, box-shadow .1s; }
 .ghost-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow-col); }
+.share-btn { width: 100%; margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 9px; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 10px; padding: 15px; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 4px 4px 0 var(--shadow-col); transition: transform .1s, box-shadow .1s, background .15s; }
+.share-btn::before { content: "↗"; font-weight: 700; }
+.share-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow-col); }
+.share-btn.copied { background: var(--good-mark); border-color: var(--good); color: var(--good); }
+.share-btn.copied::before { content: "✓"; }
 
 /* ---- results ---- */
 .result-card { background: var(--card); border: 2px solid var(--line); border-radius: 14px; box-shadow: 6px 6px 0 var(--shadow-col); padding: 30px 22px; text-align: center; }
