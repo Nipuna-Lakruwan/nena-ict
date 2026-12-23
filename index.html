@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#f4efe3" />
-  <title>Nena · O/L & A/L exam practice</title>
+  <title>Nena · O/L &amp; A/L exam practice</title>
   <meta name="description" content="Free practice questions with clear explanations for Sri Lankan O/L and A/L students. Learn the why, track your weak topics, works offline." />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
@@ -25,6 +25,7 @@
     <!-- HOME -->
     <section id="home" class="screen active">
       <div id="subjectSwitch" class="subject-switch"></div>
+      <p id="loadError" class="load-error hidden" role="alert">Could not load the questions. Check your connection and refresh.</p>
       <div class="hero">
         <h1>Master your exams, one question at a time.</h1>
         <p class="hero-sub">Practice questions with clear explanations. Learn the <em>why</em>, not just the answer.</p>
@@ -62,9 +63,9 @@
         <span id="qTopic" class="pill"></span>
         <span id="qDiff" class="pill pill-ghost"></span>
       </div>
-      <h2 id="qText" class="q-text"></h2>
+      <h2 id="qText" class="q-text" tabindex="-1"></h2>
       <div id="options" class="options"></div>
-      <div id="feedback" class="feedback hidden">
+      <div id="feedback" class="feedback hidden" aria-live="polite">
         <div id="feedbackTag" class="feedback-tag"></div>
         <p id="explanation" class="explanation"></p>
       </div>

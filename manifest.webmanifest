@@ -1,7 +1,7 @@
 {
-  "name": "Nena · A/L ICT",
+  "name": "Nena · O/L & A/L exam practice",
   "short_name": "Nena",
-  "description": "Free A/L ICT practice questions with clear explanations. Works offline.",
+  "description": "Free O/L and A/L practice questions with clear explanations. Works offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

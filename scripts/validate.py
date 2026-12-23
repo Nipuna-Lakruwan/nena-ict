@@ -44,6 +44,9 @@ def main() -> int:
             ids.add(q.get("id"))
             if len(q.get("options", [])) != 4:
                 fail(f"{s['file']}:{qid}: must have exactly 4 options", errs)
+            opts = [str(o).strip().lower() for o in q.get("options", [])]
+            if len(set(opts)) != len(opts):
+                fail(f"{s['file']}:{qid}: two options are the same", errs)
             if not isinstance(q.get("answer"), int) or not 0 <= q.get("answer", -1) <= 3:
                 fail(f"{s['file']}:{qid}: answer must be an index 0-3", errs)
             if q.get("topic") not in topic_ids:

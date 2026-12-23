@@ -10,8 +10,10 @@ let subjectId = null;
 let DATA = { topics: [], questions: [] };
 let topicName = {};
 let session = null;
+let loadSeq = 0;
 
 /* ---------- storage ---------- */
+function readKey(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function loadStats() {
   try { return JSON.parse(localStorage.getItem(statsKey(subjectId))) || {}; } catch { return {}; }
 }
@@ -20,6 +22,8 @@ function blankStats() { return { perTopic: {}, totalAnswered: 0, totalCorrect: 0
 
 /* ---------- helpers ---------- */
 const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const getJSON = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(url + " " + r.status); return r.json(); });
 function show(screenId) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
   $(screenId).classList.add("active");
@@ -34,7 +38,7 @@ function applyTheme(t) {
   if (meta) meta.setAttribute("content", t === "dark" ? "#15130f" : "#f4efe3");
 }
 function initTheme() {
-  let t = localStorage.getItem(THEME_KEY);
+  let t = readKey(THEME_KEY);
   if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   applyTheme(t);
   $("themeToggle").onclick = () => {
@@ -50,24 +54,30 @@ function renderSwitcher() {
   SUBJECTS.forEach((s) => {
     const b = document.createElement("button");
     b.className = "subject-btn" + (s.id === subjectId ? " active" : "");
-    b.innerHTML = `<span class="subj-name">${s.name}</span><span class="subj-level">${s.level}</span>`;
+    b.setAttribute("aria-pressed", String(s.id === subjectId));
+    b.innerHTML = `<span class="subj-name">${esc(s.name)}</span><span class="subj-level">${esc(s.level)}</span>`;
     b.onclick = () => { if (s.id !== subjectId) selectSubject(s.id); };
     box.appendChild(b);
   });
 }
 function selectSubject(sid) {
-  subjectId = sid;
-  try { localStorage.setItem(SUBJECT_KEY, sid); } catch {}
   const subj = SUBJECTS.find((s) => s.id === sid);
-  renderSwitcher();
-  fetch("data/" + subj.file)
-    .then((r) => r.json())
+  const seq = ++loadSeq;
+  $("loadError").classList.add("hidden");
+  // Switch id and questions together, so a slow or stale load can never mix two subjects' scores.
+  getJSON("data/" + subj.file)
     .then((d) => {
-      DATA = d; topicName = {};
+      if (seq !== loadSeq || !$("home").classList.contains("active")) return;
+      subjectId = sid; DATA = d; topicName = {};
       d.topics.forEach((t) => { topicName[t.id] = t.name; });
+      try { localStorage.setItem(SUBJECT_KEY, sid); } catch {}
+      renderSwitcher();
       renderHome();
-    });
+    })
+    .catch(() => { if (seq === loadSeq) showLoadError(); });
 }
+
+function showLoadError() { $("loadError").classList.remove("hidden"); }
 
 /* ---------- home ---------- */
 function renderHome() {
@@ -86,7 +96,7 @@ function renderHome() {
     const btn = document.createElement("button");
     btn.className = "card topic";
     btn.innerHTML =
-      `<span class="topic-name">${t.name}</span>` +
+      `<span class="topic-name">${esc(t.name)}</span>` +
       `<span class="topic-meta">${n} question${n === 1 ? "" : "s"}` +
       (pt.seen ? ` · ${mastery}%<span class="mini-bar"><span class="mini-fill" style="width:${mastery}%"></span></span>` : "") +
       `</span>`;
@@ -119,6 +129,7 @@ function startQuiz(items, label) {
   session = { items: shuffle(items), i: 0, answers: [], label };
   show("quiz");
   renderQuestion();
+  $("qText").focus({ preventScroll: true });
 }
 function renderQuestion() {
   const q = session.items[session.i];
@@ -167,11 +178,13 @@ function answer(btn, isCorrect, q, box) {
   nb.textContent = session.i + 1 === session.items.length ? "See results" : "Next";
   nb.classList.remove("hidden");
   nb.onclick = next;
+  nb.focus({ preventScroll: true });
+  nb.scrollIntoView({ block: "nearest" });
 }
 function next() {
   session.i++;
   if (session.i >= session.items.length) finish();
-  else renderQuestion();
+  else { renderQuestion(); window.scrollTo(0, 0); $("qText").focus({ preventScroll: true }); }
 }
 function finish() {
   const total = session.answers.length;
@@ -192,12 +205,12 @@ function finish() {
   $("scoreRing").style.setProperty("--pct", pct + "%");
   $("scorePct").textContent = pct + "%";
   $("scoreLine").textContent = `You scored ${correct} / ${total}`;
-  $("scoreMsg").textContent = pct >= 80 ? "Strong work. Keep it up." : pct >= 50 ? "Good progress. Review the misses below." : "Early days. Revisit these topics and try again.";
+  $("scoreMsg").textContent = pct >= 80 ? "Strong work. Keep it up." : pct >= 50 ? "Good progress. Check your weaker topics below." : "Early days. Revisit these topics and try again.";
 
   const byTopic = {};
   session.answers.forEach((a) => { const t = byTopic[a.topic] || { n: 0, c: 0 }; t.n++; if (a.correct) t.c++; byTopic[a.topic] = t; });
   $("resultTopics").innerHTML = Object.entries(byTopic).map(([tid, v]) =>
-    `<div class="rt-row"><span>${topicName[tid] || tid}</span><span class="rt-score">${v.c}/${v.n}</span></div>`).join("");
+    `<div class="rt-row"><span>${esc(topicName[tid] || tid)}</span><span class="rt-score">${v.c}/${v.n}</span></div>`).join("");
 
   $("retryBtn").onclick = () => startQuiz(session.items, session.label);
   $("homeBtn").onclick = goHome;
@@ -227,11 +240,10 @@ function goHome() { renderHome(); show("home"); }
 $("quitBtn").onclick = () => { if (confirm("Exit this round?")) goHome(); };
 initTheme();
 
-fetch("data/subjects.json")
-  .then((r) => r.json())
+getJSON("data/subjects.json")
   .then((d) => {
     SUBJECTS = d.subjects;
-    const saved = localStorage.getItem(SUBJECT_KEY);
+    const saved = readKey(SUBJECT_KEY);
     selectSubject(SUBJECTS.find((s) => s.id === saved) ? saved : SUBJECTS[0].id);
   })
-  .catch(() => { $("home").innerHTML = '<p style="padding:20px">Could not load questions. Please refresh.</p>'; });
+  .catch(showLoadError);
